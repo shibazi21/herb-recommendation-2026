@@ -1,0 +1,14 @@
+{
+  "train_records": 27012,
+  "test_records": 6753,
+  "hidden": 512,
+  "dropout": 0.1,
+  "epochs": 40,
+  "seeds": [
+    7,
+    17,
+    27,
+    37,
+    47
+  ]
+}

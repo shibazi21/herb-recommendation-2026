@@ -1,0 +1,74 @@
+[
+  {
+    "tag": "本文默认",
+    "hidden": 512,
+    "dropout": 0.1,
+    "epochs": 40,
+    "per_seed": [
+      0.2348,
+      0.2345,
+      0.2371
+    ],
+    "ensemble": 0.23809
+  },
+  {
+    "tag": "隐层256",
+    "hidden": 256,
+    "dropout": 0.1,
+    "epochs": 40,
+    "per_seed": [
+      0.2327,
+      0.2351,
+      0.2348
+    ],
+    "ensemble": 0.23549
+  },
+  {
+    "tag": "隐层1024",
+    "hidden": 1024,
+    "dropout": 0.1,
+    "epochs": 40,
+    "per_seed": [
+      0.2368,
+      0.2345,
+      0.2351
+    ],
+    "ensemble": 0.2399
+  },
+  {
+    "tag": "dropout0.3",
+    "hidden": 512,
+    "dropout": 0.3,
+    "epochs": 40,
+    "per_seed": [
+      0.2358,
+      0.2357,
+      0.2358
+    ],
+    "ensemble": 0.23641
+  },
+  {
+    "tag": "训练20轮",
+    "hidden": 512,
+    "dropout": 0.1,
+    "epochs": 20,
+    "per_seed": [
+      0.2347,
+      0.2336,
+      0.2362
+    ],
+    "ensemble": 0.23664
+  },
+  {
+    "tag": "训练60轮",
+    "hidden": 512,
+    "dropout": 0.1,
+    "epochs": 60,
+    "per_seed": [
+      0.237,
+      0.2348,
+      0.2344
+    ],
+    "ensemble": 0.23985
+  }
+]

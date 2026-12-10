@@ -1,0 +1,20 @@
+# 竞赛数据（由使用者自行放置，禁止随代码分发）
+data/
+*.zip
+
+# 虚拟环境与缓存
+venv/
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# 系统与编辑器
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# 训练产生的中间文件（提交文件与指标 json 保留）
+result/model.pt
+result/*.npy

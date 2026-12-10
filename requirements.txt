@@ -1,0 +1,6 @@
+numpy>=1.26
+# 仅 compare.py 需要（与官方基线对比时）
+# torch>=2.5
+# 生成报告插图/文档
+matplotlib>=3.8
+python-docx>=1.1
