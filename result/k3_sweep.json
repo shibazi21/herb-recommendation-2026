@@ -1,0 +1,50 @@
+[
+  {
+    "tag": "v3 原配置 e80 lr3e-3 d0.2",
+    "cfg": {
+      "tag": "v3 原配置 e80 lr3e-3 d0.2",
+      "epochs": 80,
+      "lr": 0.003,
+      "dropout": 0.2,
+      "hidden": 512
+    },
+    "c": 0.2274,
+    "fuse": 0.2325
+  },
+  {
+    "tag": "e120 lr1.5e-3 d0.2",
+    "cfg": {
+      "tag": "e120 lr1.5e-3 d0.2",
+      "epochs": 120,
+      "lr": 0.0015,
+      "dropout": 0.2,
+      "hidden": 512
+    },
+    "c": 0.2288,
+    "fuse": 0.2318
+  },
+  {
+    "tag": "e60 lr3e-3 d0.2 wd",
+    "cfg": {
+      "tag": "e60 lr3e-3 d0.2 wd",
+      "epochs": 60,
+      "lr": 0.003,
+      "dropout": 0.2,
+      "hidden": 512
+    },
+    "c": 0.2288,
+    "fuse": 0.2309
+  },
+  {
+    "tag": "e120 lr3e-3 d0.3",
+    "cfg": {
+      "tag": "e120 lr3e-3 d0.3",
+      "epochs": 120,
+      "lr": 0.003,
+      "dropout": 0.3,
+      "hidden": 512
+    },
+    "c": 0.227,
+    "fuse": 0.2312
+  }
+]
