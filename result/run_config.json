@@ -1,15 +1,34 @@
 {
-  "model": "z(C)+z(E)+0.1*prior+0.2*NB",
-  "hidden": 512,
-  "dropout": 0.2,
-  "epochs": 80,
-  "seeds": [
-    7,
-    17,
-    27
-  ],
-  "w_prior": 0.1,
-  "w_nb": 0.2,
+  "final_submission": "submission_v7_routed_pmi02.csv",
+  "single_symptom_route": {
+    "variant": "base",
+    "features": ["symptom_id_embedding64_mean", "symptom_bge512_mean", "cond805", "pop805"],
+    "seeds": [30001, 30002, 30003, 30004, 30005, 30006],
+    "lr": 0.001,
+    "batch_size": 256,
+    "epochs": 15,
+    "dropout": 0.1
+  },
+  "multi_symptom_route": {
+    "weights": {
+      "full_lr5e4": 0.2,
+      "full_lr1e3": 0.4,
+      "cmm_lr5e4": 0.3,
+      "cmm_lr1e3": 0.1
+    },
+    "full_lr5e4_seeds": [20001, 20002, 20003, 20004, 20005, 20006, 20007, 20008, 20009, 20010],
+    "full_lr1e3_seeds": [30001, 30002, 30003, 30004, 30005, 30006],
+    "cmm_lr5e4_seeds": [20001, 20002, 20003, 20004, 20005, 20006],
+    "cmm_lr1e3_seeds": [30001, 30002, 30003, 30004, 30005, 30006]
+  },
+  "pmi": {
+    "model": "Qwen2.5-0.5B",
+    "weight": 0.02,
+    "prompt": "症状：{symptom}。推荐中药：",
+    "scope": "全部查询，按查询症状取平均后行内标准化"
+  },
   "train_records": 27012,
-  "test_records": 6753
+  "test_records": 6753,
+  "test_single_records": 4428,
+  "test_multi_records": 2325
 }

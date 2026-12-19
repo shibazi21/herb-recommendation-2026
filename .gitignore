@@ -1,26 +1,10 @@
-# 竞赛数据（由使用者自行放置，禁止随代码分发），保留放置说明
-data/*
-!data/README.md
-*.zip
-
-# 虚拟环境与缓存
-venv/
-.venv/
 __pycache__/
 *.pyc
-.ipynb_checkpoints/
-
-# 系统与编辑器
+.venv*/
+data/*.csv
+features/*.npz
+models/
+outputs/
+submission/
+report/~$*
 .DS_Store
-Thumbs.db
-.vscode/
-.idea/
-
-# 训练产生的中间文件（指标 json 保留）
-result/model.pt
-result/*.npy
-submit/
-
-# 预测结果文件不公开（竞赛条例：不向他人共享预测文件；可由 code/fusion_v3.py 复现）
-result/submission*.csv
-submission*.csv

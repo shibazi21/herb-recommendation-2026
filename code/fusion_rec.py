@@ -1,17 +1,7 @@
-"""中药处方 Top-5 推荐：多热症状编码 + 单隐层非线性打分 + 多随机种子集成。
+"""v5 基础组件：数据读取、指标、统计先验与可复现的 NumPy 排序网络。
 
-主模型（EnsembleRanker）：
-    症状集合 S → 多热向量 x ∈ {0,1}^390
-    → 全连接隐层 ReLU（512 维，dropout 0.1）
-    → 输出层得到 805 味中药的打分
-    → 5 个随机种子打分做 z-score 归一后平均，取 Top-5
-
-对照分支（可单独训练，用于消融）：
-    SymptomHerbPrior：症状→药物条件概率表 P(h|s)，按症状 IDF 加权累加。
-
-运行：
-    python fusion_rec.py --mode holdout     # 划分验证集，输出各分支 F1@5 与融合曲线
-    python fusion_rec.py --mode final       # 全量训练，生成 result/submission.csv
+所有模型只依赖 NumPy。训练阶段的权重初始化、样本顺序与 Dropout 均使用
+各自独立的随机数生成器，使相同配置和随机种子可以复现。
 """
 from __future__ import annotations
 
@@ -123,18 +113,27 @@ def _sigmoid(z: np.ndarray) -> np.ndarray:
 
 
 class OneHiddenRanker:
-    """多热症状 → 隐层 → 805 维打分；BCE 损失、Adam 优化，纯 NumPy 实现。"""
+    """输入特征 → ReLU 隐层 → 805 维打分；BCE 损失、Adam 优化。
+
+    该类同时用于 v5 的两个神经分支：
+      * 分支 C：输入为 390 维症状多热向量；
+      * 分支 E：输入再拼接 805 维平滑后的行归一化先验特征。
+    """
 
     def __init__(self, d_in: int, d_hidden: int = 512, dropout: float = 0.1,
                  lr: float = 3e-3, epochs: int = 40, batch_size: int = 256,
-                 seed: int = 0, l2: float = 1e-5):
+                 seed: int = 0, l2: float = 1e-5, noise_seed: int | None = None):
         self.d_in, self.d_hidden = d_in, d_hidden
         self.dropout, self.lr, self.epochs = dropout, lr, epochs
         self.batch_size, self.seed, self.l2 = batch_size, seed, l2
+        self.noise_seed = noise_seed
         self.params: dict[str, np.ndarray] = {}
         self._m: dict[str, np.ndarray] = {}
         self._v: dict[str, np.ndarray] = {}
         self._t = 0
+        self.rng = np.random.default_rng(
+            self.seed + 1 if self.noise_seed is None else self.noise_seed
+        )
 
     def _init(self):
         rng = np.random.default_rng(self.seed)
@@ -147,21 +146,21 @@ class OneHiddenRanker:
         self._m = {k: np.zeros_like(v) for k, v in self.params.items()}
         self._v = {k: np.zeros_like(v) for k, v in self.params.items()}
         self._t = 0
+        self.rng = np.random.default_rng(self.seed + 1)
 
     def _forward(self, x, training=False):
         pre = x @ self.params['W1'] + self.params['b1']
         h = np.maximum(pre, 0)
         mask = None
         if training and self.dropout:
-            mask = (np.random.random(h.shape) > self.dropout).astype(np.float32) / (1 - self.dropout)
+            mask = (self.rng.random(h.shape) > self.dropout).astype(np.float32) / (1 - self.dropout)
             h = h * mask
         return h @ self.params['W2'] + self.params['b2'], pre, h, mask
 
     def fit(self, x, y, verbose=False):
         self._init()
-        rng = np.random.default_rng(self.seed + 1)
         for epoch in range(1, self.epochs + 1):
-            order = rng.permutation(len(x))
+            order = self.rng.permutation(len(x))
             loss_sum = 0.0
             for start in range(0, len(order), self.batch_size):
                 batch = order[start:start + self.batch_size]
