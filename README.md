@@ -4,14 +4,14 @@
 > 李春阳　26126128　|　指导教师：邬俊
 
 给定一条处方的症状集合，从 805 味候选中药中推荐 5 味，评价指标为逐记录宏平均
-F1@5。最终提交文件为 `submission_v7_routed_pmi02.csv`。
+F1@5。最终提交文件为 `submission_v13_qwenlast50.csv`。
 
 ## 最终成绩
 
-- **课程平台最佳：0.191391，排名第 62，提升 9.82%**
-- 相对官方基线 `0.17427` 提升 `0.017121`
-- 80/20 连续切块本地 F1@5：**0.232804**
-- 75/25 连续切块本地 F1@5：**0.229521**
+- **课程平台最佳：0.192208，排名第 61，提升 10.29%**
+- 相对官方基线 `0.17427` 提升 `0.017938`
+- 最终 Qwen 语义融合的 80/20 单种子本地代理：**0.233715**
+- v7 路由在 80/20、75/25 切块：**0.232804 / 0.229521**
 
 平台共进行 5 次提交，关键迭代如下；平台保留历史最佳。
 
@@ -22,9 +22,14 @@ F1@5。最终提交文件为 `submission_v7_routed_pmi02.csv`。
 | v6 | 症状数路由 + 5% PMI | 0.190385 | 方向正确 |
 | v7 | 双学习率路由，无 PMI | 0.190563 | 路由继续提升 |
 | v7 + 5% PMI | 5% Qwen-0.5B PMI | 0.190620 | 权重偏高 |
-| **v7 + 2% PMI** | **2% Qwen-0.5B PMI** | **0.191391** | **最终最佳** |
+| v7 + 2% PMI | 2% Qwen-0.5B PMI | 0.191391 | 中间最佳 |
 | v8-BCE | 额外 BCE 集成 | 0.190846 | 负迁移 |
 | v9-1.5B | 1.5B PMI（5% / 3%） | 0.191181 | 未超最佳 |
+| v10 | 单症状早停 | 0.191032 | 负迁移 |
+| v11 | 多症状权重微调 | 0.191278 | 未超最佳 |
+| v12 | Qwen 均值向量 30% | 0.191971 | 语义方向有效 |
+| **v13** | **Qwen 最后 token 50%** | **0.192208** | **最终最佳** |
+| v14 | 最后 token 扩到 12 头 | 0.192058 | 平台保留 v13 最佳 |
 
 ## 最终方法
 
@@ -75,11 +80,24 @@ PMI(s,h) = log P_Qwen(h | 症状=s) - log P_Qwen(h | 空症状)
 查询分数取其症状 PMI 的均值，在有效药材内逐行标准化。最终打分为：
 
 ```text
-Score = 0.98 * z(v7_route) + 0.02 * z(PMI)
+Score_v7 = 0.98 * z(v7_route) + 0.02 * z(PMI)
 ```
 
 消融显示：无 PMI 为 `0.190563`，2% PMI 为 `0.191391`，5% PMI 回落到
 `0.190620`；小权重既能纠偏，又不会覆盖处方统计。
+
+### 5. Qwen 最后 token 语义分类头
+
+同一冻结 `Qwen2.5-0.5B` 还用于第二种表示：取提示
+`症状：{症状}。推荐中药：` 的最后一个非 padding token 隐状态，拼接 390 维症状多热，
+训练 6 个两层 512 维 GELU 分类头（种子 1–6，Dropout 0.3，30 轮）。最终融合为：
+
+```text
+Final = 0.5 * Score_v7 + 0.5 * z(Qwen_last_heads)
+```
+
+该语义视角把平台成绩从 `0.191391` 提升到 `0.192208`；扩容到 12 个头的版本为
+`0.192058`，因此最终保留 6 头版本。
 
 ## 仓库结构
 
@@ -94,7 +112,9 @@ Score = 0.98 * z(v7_route) + 0.02 * z(PMI)
 │   ├── train_component.py     # 单个最终成员训练与测试 logits
 │   ├── train_routed_v7.py     # 一键训练 v7 所有成员
 │   ├── qwen_pmi.py            # Qwen2.5-0.5B 零样本 PMI 矩阵
-│   ├── make_submission_v7.py  # 路由 + 2% PMI 生成提交文件
+│   ├── qwen_extract_last.py   # 提取 Qwen 最后 token 隐状态
+│   ├── qwen_semantic_heads.py # 训练 6 个 Qwen 语义分类头
+│   ├── make_submission_v7.py  # 路由 + 2% PMI + 50% Qwen 最终融合
 │   ├── verify_submission.py   # 提交格式严格校验
 │   ├── make_figures.py        # 报告插图
 │   └── make_report.py         # 课程设计报告 DOCX
@@ -125,13 +145,17 @@ python code/train_routed_v7.py
 # 2) 计算 Qwen2.5-0.5B 的 390×805 零样本 PMI
 python code/qwen_pmi.py --model-dir models/qwen2.5-0.5b
 
-# 3) 生成最终提交（平台最佳文件 submission_v7_routed_pmi02.csv）
-python code/make_submission_v7.py --pmi-weight 0.02
+# 3) 提取最后 token 隐状态并训练 6 个 Qwen 语义分类头
+python code/qwen_extract_last.py --model-dir models/qwen2.5-0.5b
+python code/qwen_semantic_heads.py
 
-# 4) 严格校验 6,753 条预测
+# 4) 生成最终提交（平台最佳文件 submission_v13_qwenlast50.csv）
+python code/make_submission_v7.py --pmi-weight 0.02 --qwen-weight 0.5
+
+# 5) 严格校验 6,753 条预测
 python code/verify_submission.py
 
-# 5) 生成报告插图与 DOCX（PDF 由 Word 导出）
+# 6) 生成报告插图与 DOCX（PDF 由 Word 导出）
 python code/make_figures.py
 python code/make_report.py
 ```
@@ -141,5 +165,5 @@ python code/make_report.py
 
 ## 竞赛规则
 
-预测文件 `submission_v7_routed_pmi02.csv` 只用于课程平台提交，不放入 GitHub。
+预测文件 `submission_v13_qwenlast50.csv` 只用于课程平台提交，不放入 GitHub。
 仓库仅公开代码、聚合指标、图表和课程设计报告，确保竞赛结果可复现且不共享预测文件。

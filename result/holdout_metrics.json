@@ -1,6 +1,6 @@
 {
-  "version": "v7",
-  "best_submission": "submission_v7_routed_pmi02.csv",
+  "version": "v13_final",
+  "best_submission": "submission_v13_qwenlast50.csv",
   "protocols": {
     "block80": {
       "n_train": 21610,
@@ -43,6 +43,18 @@
         "single": 3733,
         "two": 1083,
         "three_plus": 586
+      },
+      "final_qwen_last50_single_seed_proxy": {
+        "all": 0.233715,
+        "1": 0.221257,
+        "2": 0.258105,
+        "3_plus": 0.268003
+      },
+      "qwen_last_head_single_seed": {
+        "all": 0.233749,
+        "1": 0.221705,
+        "2": 0.25702,
+        "3_plus": 0.267461
       }
     },
     "block75": {

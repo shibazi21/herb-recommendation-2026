@@ -1,5 +1,5 @@
 {
-  "final_submission": "submission_v7_routed_pmi02.csv",
+  "final_submission": "submission_v13_qwenlast50.csv",
   "single_symptom_route": {
     "variant": "base",
     "features": ["symptom_id_embedding64_mean", "symptom_bge512_mean", "cond805", "pop805"],
@@ -26,6 +26,18 @@
     "weight": 0.02,
     "prompt": "症状：{symptom}。推荐中药：",
     "scope": "全部查询，按查询症状取平均后行内标准化"
+  },
+  "qwen_semantic_head": {
+    "model": "Qwen2.5-0.5B",
+    "feature": "最后一个非 padding token 的 hidden state + 390 维症状多热",
+    "seeds": [1, 2, 3, 4, 5, 6],
+    "hidden": 512,
+    "layers": 1,
+    "activation": "GELU",
+    "dropout": 0.3,
+    "epochs": 30,
+    "lr": 0.001,
+    "final_fusion": "0.5 * z(v7 + 2% PMI) + 0.5 * z(Qwen-last-heads)"
   },
   "train_records": 27012,
   "test_records": 6753,

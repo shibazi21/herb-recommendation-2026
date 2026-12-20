@@ -31,8 +31,10 @@ def main():
     ap.add_argument("--logits-dir", type=Path, default=ROOT / "outputs" / "test_logits")
     ap.add_argument("--pmi", type=Path, default=ROOT / "outputs" / "qwen_pmi" / "raw.npy")
     ap.add_argument("--pmi-weight", type=float, default=0.02)
+    ap.add_argument("--qwen-logits-dir", type=Path, default=ROOT / "outputs" / "qwen_last_logits")
+    ap.add_argument("--qwen-weight", type=float, default=0.5)
     ap.add_argument("--output", type=Path,
-                    default=ROOT / "outputs" / "submission_v7_routed_pmi02.csv")
+                    default=ROOT / "outputs" / "submission_v13_qwenlast50.csv")
     args = ap.parse_args()
     ds = load_dataset(args.data_dir)
     xte = bag_of_symptoms(ds, ds.test_ids)
@@ -55,11 +57,17 @@ def main():
     ps[:, ~active] = -1e9
     zp = zactive(ps)
     scores = (1.0 - args.pmi_weight) * zr + args.pmi_weight * zp
+    if args.qwen_weight > 0:
+        qwen = np.mean([
+            np.load(args.qwen_logits_dir / f"qwen_last_s{s}_raw.npy") for s in range(1, 7)
+        ], axis=0)
+        zq = zactive(qwen)
+        scores = (1.0 - args.qwen_weight) * scores + args.qwen_weight * zq
     recs = top5(scores)
     preds = {uid: recs[i].tolist() for i, uid in enumerate(ds.test_ids)}
     args.output.parent.mkdir(parents=True, exist_ok=True)
     write_submission(args.output, preds)
-    print(f"已写出 {args.output}：{len(preds)} 条，PMI 权重={args.pmi_weight}")
+    print(f"已写出 {args.output}：{len(preds)} 条，PMI={args.pmi_weight}，Qwen={args.qwen_weight}")
 
 
 if __name__ == "__main__":

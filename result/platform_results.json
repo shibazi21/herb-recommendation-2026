@@ -1,19 +1,24 @@
 {
-  "best_score": 0.19139096736091432,
-  "rank_at_final_check": 62,
-  "gain": "9.82%",
+  "best_score": 0.19220811622757772,
+  "rank_at_final_check": 61,
+  "gain": "10.29%",
   "submissions_used": 5,
-  "best_submission": "submission_v7_routed_pmi02.csv",
-  "leaderboard_checked": "2026-12-19",
+  "best_submission": "submission_v13_qwenlast50.csv",
+  "leaderboard_checked": "2026-12-20",
   "history": [
     {"version": "v3", "score": 0.1899057914528318, "note": "旧版最佳"},
     {"version": "v5", "score": 0.18833065955899056, "note": "支持度门控未迁移到线上"},
     {"version": "v6", "score": 0.1903846413141319, "note": "症状数路由 + 5% 0.5B PMI"},
     {"version": "v7", "score": 0.19056349888711527, "note": "双学习率路由，无 PMI"},
     {"version": "v7+pmi05", "score": 0.19062022861598404, "note": "5% 0.5B PMI"},
-    {"version": "v7+pmi02", "score": 0.19139096736091432, "note": "最终最佳，2% 0.5B PMI"},
+    {"version": "v7+pmi02", "score": 0.19139096736091432, "note": "2% 0.5B PMI"},
     {"version": "v8_bce", "score": 0.19084578400921376, "note": "额外 BCE 集成为负迁移"},
     {"version": "v9_pmi15_05", "score": 0.19118056468803957, "note": "1.5B PMI 权重 5%"},
-    {"version": "v9_pmi15_03", "score": 0.1908419238405662, "note": "最后一次机会，平台保留历史最佳"}
+    {"version": "v9_pmi15_03", "score": 0.1908419238405662, "note": "1.5B PMI 权重 3%"},
+    {"version": "v10_base_es", "score": 0.1910322866058463, "note": "单症状早停负迁移"},
+    {"version": "v11_multiweight", "score": 0.19127826289245745, "note": "多症状权重微调"},
+    {"version": "v12_qwen30", "score": 0.19197136521000757, "note": "Qwen 均值向量 30%"},
+    {"version": "v13_qwenlast50", "score": 0.19220811622757772, "note": "最终最佳，Qwen 最后 token 50%"},
+    {"version": "v14_12head", "score": 0.1920584080021145, "note": "12 头扩容未超最佳"}
   ]
 }
